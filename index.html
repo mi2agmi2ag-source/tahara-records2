@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>田原陸上クラブ ベスト記録検索</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --border: #E0DDD6;
+    --text: #1A1814;
+    --text2: #6B6760;
+    --text3: #9B9890;
+    --accent: #1D5FA8;
+    --accent-bg: #EBF3FB;
+    --accent-light: #D0E4F7;
+    --male: #1D5FA8;
+    --male-bg: #EBF3FB;
+    --female: #B83260;
+    --female-bg: #FCEEF4;
+    --gold: #B8860B;
+    --gold-bg: #FFF8E1;
+    --silver: #607080;
+    --silver-bg: #F0F4F8;
+    --bronze: #8B5A2B;
+    --bronze-bg: #FFF0E6;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--text);
+    color: #fff;
+    padding: 20px 20px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner { max-width: 600px; margin: 0 auto; }
+  .header-title {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 4px;
+    font-weight: 400;
+  }
+  .header-name {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff;
+  }
+  .header-sub {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 3px;
+  }
+
+  /* Search box */
+  .search-wrap {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    position: sticky;
+    top: 82px;
+    z-index: 90;
+  }
+  .search-inner { max-width: 600px; margin: 0 auto; }
+  .search-row {
+    display: flex;
+    gap: 8px;
+  }
+  .search-input {
+    flex: 1;
+    height: 44px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0 14px;
+    font-size: 15px;
+    font-family: 'Noto Sans JP', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    transition: border-color 0.15s;
+    -webkit-appearance: none;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+  }
+  .search-input::placeholder { color: var(--text3); }
+  .search-btn {
+    height: 44px;
+    padding: 0 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .search-btn:active { background: #154d8a; }
+  .search-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 8px;
+  }
+
+  /* Main content */
+  .main { max-width: 600px; margin: 0 auto; padding: 20px; }
+
+  /* Welcome state */
+  .welcome {
+    text-align: center;
+    padding: 48px 20px;
+  }
+  .welcome-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--accent-bg);
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .welcome-icon svg { width: 30px; height: 30px; }
+  .welcome-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+  .welcome-desc {
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.7;
+  }
+  .quick-btns {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  .quick-btn {
+    padding: 7px 14px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    font-size: 13px;
+    color: var(--text2);
+    background: var(--surface);
+    cursor: pointer;
+    font-family: 'Noto Sans JP', sans-serif;
+    transition: all 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .quick-btn:active { background: var(--accent-bg); border-color: var(--accent-light); color: var(--accent); }
+
+  /* Candidates */
+  .cand-header {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 12px;
+  }
+  .cand-list { display: flex; flex-direction: column; gap: 8px; }
+  .cand-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cand-item:active { border-color: var(--accent); background: var(--accent-bg); }
+  .cand-name { font-size: 15px; font-weight: 500; }
+  .cand-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .cand-arrow { color: var(--text3); font-size: 16px; }
+
+  /* Player card */
+  .player-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .avatar.male { background: var(--male-bg); color: var(--male); }
+  .avatar.female { background: var(--female-bg); color: var(--female); }
+  .player-name { font-size: 18px; font-weight: 700; }
+  .player-sub { font-size: 12px; color: var(--text2); margin-top: 3px; }
+  .zekken-badge {
+    display: inline-block;
+    background: var(--surface2);
+    color: var(--text2);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'DM Mono', monospace;
+    margin-top: 4px;
+  }
+
+  /* Records section */
+  .section-header {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 10px;
+  }
+  .records-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .record-row {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .record-event {
+    font-size: 13px;
+    color: var(--text2);
+    flex: 1;
+    line-height: 1.4;
+  }
+  .record-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .record-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .record-value {
+    font-size: 20px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px; height: 20px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rank-1 { background: var(--gold-bg); color: var(--gold); }
+  .rank-2 { background: var(--silver-bg); color: var(--silver); }
+  .rank-3 { background: var(--bronze-bg); color: var(--bronze); }
+  .rank-other { background: var(--surface2); color: var(--text2); }
+  .record-meet {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .record-other {
+    font-size: 11px;
+    color: var(--text3);
+  }
+  .best-mark {
+    border-left: 3px solid var(--accent);
+  }
+
+  /* No result */
+  .no-result {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text2);
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  /* Data info bar */
+  .data-bar {
+    background: var(--accent-bg);
+    border: 1px solid var(--accent-light);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 400px) {
+    .record-value { font-size: 17px; }
+    .player-name { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-title">Tahara Athletics Club</div>
+    <div class="header-name">田原陸上クラブ</div>
+    <div class="header-sub">ベスト記録検索 2025</div>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="search-inner">
+    <div class="search-row">
+      <input class="search-input" type="search" id="query"
+        placeholder="ゼッケン番号 または 選手名" autocomplete="off" />
+      <button class="search-btn" onclick="doSearch()">検索</button>
+    </div>
+    <div class="search-hint">例：7707　/ 眞木　/ 橋本　（部分一致）</div>
+  </div>
+</div>
+
+<div class="main" id="main">
+  <div class="welcome">
+    <div class="welcome-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#1D5FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+      </svg>
+    </div>
+    <div class="welcome-title">選手のベスト記録を調べる</div>
+    <div class="welcome-desc">ゼッケン番号か選手名を入力して<br>検索してください。<br>2大会分の記録を自動比較した<br>ベスト記録が表示されます。</div>
+    <div class="quick-btns" id="quick-btns"></div>
+  </div>
+</div>
+
+<script>
+const MEET1 = "2025秋季(9/21)";
+const MEET2 = "2025春季(5/25)";
+
+const PLAYERS = [
+  [615,"藤田　誠士","小3","男"],[700,"中嶋　匠","小3","男"],
+  [7702,"柴田　結作","小3","男"],[7704,"別所　睦斗","小3","男"],
+  [7705,"米原　悠惺","小3","男"],[7707,"眞木　健誠","小3","男"],
+  [7708,"河邉　怜樹","小3","男"],[7712,"鈴木　絢仁","小3","男"],
+  [7700,"森下　瑛心","小3","男"],[7703,"鈴木　創士","小3","男"],
+  [7706,"井澤　連人","小3","男"],[7080,"河邉　樹","小4","男"],
+  [7081,"土屋　翔聖","小4","男"],[7083,"大木　結翔","小4","男"],
+  [7084,"安仁屋　碧","小4","男"],[7085,"河邉　篤志","小5","男"],
+  [7087,"上田　琉斗","小5","男"],[7088,"井澤　諒一","小5","男"],
+  [7089,"小笠原　大和","小5","男"],[7090,"西田　日々希","小5","男"],
+  [7092,"渡邉　安慈","小6","男"],[7093,"太田　凌佑","小6","男"],
+  [7094,"彦坂　颯来","小6","男"],[7095,"伴野　隼梧","小6","男"],
+  [7096,"大根　伊織","小6","男"],[7097,"榊原　奏音","小6","男"],
+  [7098,"野口　翔亜","小6","男"],[7099,"牧野　琢磨","小6","男"],
+  [7100,"白井　優伍","小6","男"],[7101,"野村　悠人","小6","男"],
+  [7709,"橋本　倖希美","小3","女"],[7710,"清原　菜乃彩","小3","女"],
+  [7711,"豊岡　杏菜","小3","女"],[8590,"平塚　咲羽","小4","女"],
+  [8802,"松崎　青嶺","小4","女"],[8803,"太田　栞奈","小4","女"],
+  [8804,"森田　稟梛","小4","女"],[8808,"若杉　舞華","小5","女"],
+  [8809,"鈴木　水菜","小6","女"],[8810,"井上　結稀","小6","女"],
+  [8812,"森田　聖梛","小6","女"],[8813,"藤澤　彩萌","小6","女"],
+  [8814,"松井　心春","小6","女"],[8811,"竹田　愛梨","小6","女"],
+];
+
+const pMap = {};
+PLAYERS.forEach(p => { pMap[p[0]] = p; });
+
+// [zekken, event, m1_result, m1_num, m1_rank, m2_result, m2_num, m2_rank, isTime]
+const RECORDS = [
+  [615,"3年東三50m","8.85",8.85,4,"",0,"",1],
+  [615,"3年東三1000m","3:48.21",228.21,1,"",0,"",1],
+  [700,"3年東三50m","9.09",9.09,8,"",0,"",1],
+  [700,"3年東三1000m","4:06.73",246.73,6,"4:09.56",249.56,5,1],
+  [7702,"3年東三50m","9.00",9.00,7,"9.00",9.00,7,1],
+  [7702,"3年東三走幅跳","2m99",299,4,"",0,"",0],
+  [7702,"3年東三1000m","",0,"","4:25.81",265.81,13,1],
+  [7704,"3年東三走幅跳","3m10",310,2,"3m12",312,2,0],
+  [7705,"3年東三50m","",0,"","8.74",8.74,3,1],
+  [7705,"3年東三走幅跳","3m06",306,3,"2m87",287,4,0],
+  [7707,"3年東三走幅跳","3m20",320,1,"3m15",315,1,0],
+  [7707,"3年東三1000m","",0,"","4:00.02",240.02,3,1],
+  [7708,"3年東三走幅跳","2m96",296,5,"2m98",298,3,0],
+  [7708,"3年東三1000m","",0,"","4:18.51",258.51,11,1],
+  [7712,"3年東三50m","8.94",8.94,7,"",0,"",1],
+  [7712,"3年東三走幅跳","2m90",290,6,"",0,"",0],
+  [7700,"3年東三1000m","",0,"","4:34.96",274.96,15,1],
+  [7703,"3年東三1000m","",0,"","4:16.92",256.92,8,1],
+  [7081,"4年50m","8.87",8.87,"","8.81",8.81,7,1],
+  [7081,"4年80mH","18.62",18.62,4,"",0,"",1],
+  [7081,"4年ジャベリック","",0,"","23m08",2308,3,0],
+  [7083,"3・4年県登録1000m","",0,"","3:51.57",231.57,4,1],
+  [7084,"4年50m","8.74",8.74,"","8.87",8.87,4,1],
+  [7084,"3・4年県登録1000m","",0,"","4:12.32",252.32,13,1],
+  [7080,"4年ジャベリック","",0,"","17m91",1791,5,0],
+  [7085,"5年100m","14.86",14.86,"","15.18",15.18,5,1],
+  [7085,"5・6年1000m","",0,"","3:53.30",233.30,14,1],
+  [7085,"5年ジャベリック","36m59",3659,4,"",0,"",0],
+  [7087,"5年100m","",0,"","16.40",16.40,6,1],
+  [7087,"5・6年1000m","",0,"","4:02.60",242.60,18,1],
+  [7088,"5年100m","",0,"","16.06",16.06,2,1],
+  [7088,"5・6年1000m","",0,"","4:01.81",241.81,11,1],
+  [7089,"5年100m","15.25",15.25,"","15.52",15.52,2,1],
+  [7090,"5年走幅跳","3m57",357,1,"",0,"",0],
+  [7090,"コンバB走幅跳","",0,"","3m15",315,9,0],
+  [7090,"コンバBジャベリック","",0,"","25m20",2520,14,0],
+  [7092,"6年100m","",0,"","16.36",16.36,7,1],
+  [7092,"5・6年1000m","",0,"","4:05.49",245.49,17,1],
+  [7093,"6年100m","",0,"","16.67",16.67,6,1],
+  [7093,"5・6年1000m","",0,"","3:39.50",219.50,8,1],
+  [7094,"6年走幅跳","3m81",381,2,"",0,"",0],
+  [7094,"コンバB走幅跳","",0,"","3m59",359,4,0],
+  [7095,"6年ジャベリック","45m63",4563,4,"",0,"",0],
+  [7095,"コンバB走幅跳","",0,"","3m59",359,4,0],
+  [7095,"コンバBジャベリック","",0,"","39m77",3977,4,0],
+  [7096,"6年100m","14.63",14.63,"","15.04",15.04,4,1],
+  [7097,"6年走幅跳","3m84",384,1,"",0,"",0],
+  [7097,"コンバB走幅跳","",0,"","3m89",389,3,0],
+  [7097,"コンバBジャベリック","",0,"","37m05",3705,6,0],
+  [7098,"6年100m","14.61",14.61,"","14.54",14.54,8,1],
+  [7098,"6年80mH","14.40",14.40,2,"",0,"",1],
+  [7099,"6年100m","14.13",14.13,4,"14.30",14.30,5,1],
+  [7100,"5・6年1500m","6:06.94",366.94,7,"",0,"",1],
+  [7100,"6年100m","",0,"","15.79",15.79,5,1],
+  [7101,"コンバB走幅跳","",0,"","3m73",373,6,0],
+  [7101,"コンバBジャベリック","",0,"","36m31",3631,8,0],
+  [7709,"3年東三50m(女)","8.64",8.64,1,"8.82",8.82,3,1],
+  [7709,"3年東三走幅跳(女)","3m15",315,1,"2m93",293,1,0],
+  [7710,"3年東三1000m(女)","",0,"","4:38.25",278.25,7,1],
+  [7711,"3年東三1000m(女)","3:52.45",232.45,1,"4:00.04",240.04,1,1],
+  [7711,"3年東三走幅跳(女)","2m19",219,5,"2m19",219,3,0],
+  [8590,"4年走高跳(女)","1m15",115,1,"1m05",105,1,0],
+  [8802,"4年50m(女)","8.26",8.26,3,"",0,"",1],
+  [8802,"3・4年1000m(女)","3:52.39",232.39,5,"",0,"",1],
+  [8803,"4年50m(女)","9.04",9.04,"","9.32",9.32,6,1],
+  [8803,"4年80mH(女)","19.15",19.15,2,"",0,"",1],
+  [8804,"4年80mH(女)","18.93",18.93,1,"",0,"",1],
+  [8804,"4年50m(女)","",0,"","9.11",9.11,4,1],
+  [8808,"5年100m(女)","14.90",14.90,3,"14.88",14.88,3,1],
+  [8809,"6年100m(女)","13.98",13.98,2,"14.87",14.87,3,1],
+  [8810,"5・6年1000m(女)","",0,"","3:42.40",222.40,7,1],
+  [8811,"6年100m(女)","",0,"","15.95",15.95,7,1],
+  [8812,"6年80mH(女)","16.15",16.15,2,"",0,"",1],
+  [8812,"6年100m(女)","",0,"","15.72",15.72,5,1],
+  [8813,"6年100m(女)","15.76",15.76,"","15.62",15.62,3,1],
+  [8814,"6年100m(女)","",0,"","15.94",15.94,6,1],
+];
+
+function bestRecord(rec) {
+  const [z,ev,r1,n1,k1,r2,n2,k2,isTime] = rec;
+  const has1 = r1 && n1 > 0;
+  const has2 = r2 && n2 > 0;
+  if (!has1 && !has2) return null;
+  if (!has1) return {val:r2, num:n2, rank:k2, meet:MEET2, other:null};
+  if (!has2) return {val:r1, num:n1, rank:k1, meet:MEET1, other:null};
+  if (isTime) {
+    return n1 <= n2
+      ? {val:r1,num:n1,rank:k1,meet:MEET1,other:{val:r2,meet:MEET2}}
+      : {val:r2,num:n2,rank:k2,meet:MEET2,other:{val:r1,meet:MEET1}};
+  } else {
+    return n1 >= n2
+      ? {val:r1,num:n1,rank:k1,meet:MEET1,other:{val:r2,meet:MEET2}}
+      : {val:r2,num:n2,rank:k2,meet:MEET2,other:{val:r1,meet:MEET1}};
+  }
+}
+
+function rankBadgeHTML(rank) {
+  if (!rank && rank !== 0) return '';
+  const cls = rank===1?'rank-1':rank===2?'rank-2':rank===3?'rank-3':'rank-other';
+  return `<span class="rank-badge ${cls}">${rank}位</span>`;
+}
+
+function renderPlayer(zekken) {
+  const p = pMap[zekken];
+  if (!p) return;
+  const [z, name, grade, gender] = p;
+  const recs = RECORDS.filter(r => r[0] === zekken);
+  const initials = name.replace(/　/g,'').slice(0,2);
+  const avatarCls = gender === '女' ? 'female' : 'male';
+
+  let html = `
+  <div class="data-bar">
+    収録大会：${MEET1}・${MEET2}<br>
+    2大会の記録を自動比較し、ベスト記録を表示しています。
+  </div>
+  <div class="player-card">
+    <div class="avatar ${avatarCls}">${initials}</div>
+    <div>
+      <div class="player-name">${name}</div>
+      <div class="player-sub">${grade}　${gender}</div>
+      <div class="zekken-badge"># ${z}</div>
+    </div>
+  </div>`;
+
+  if (recs.length === 0) {
+    html += '<div class="no-result">記録データがありません</div>';
+  } else {
+    html += '<div class="section-header">ベスト記録</div><div class="records-list">';
+    recs.forEach(rec => {
+      const best = bestRecord(rec);
+      if (!best) return;
+      const isTopThree = best.rank >= 1 && best.rank <= 3;
+      const otherHtml = best.other
+        ? `<div class="record-other">${best.other.meet}：${best.other.val}</div>`
+        : '';
+      html += `
+      <div class="record-row${isTopThree ? ' best-mark' : ''}">
+        <div class="record-event">${rec[1]}</div>
+        <div class="record-right">
+          <div class="record-value-row">
+            <span class="record-value">${best.val}</span>
+            ${rankBadgeHTML(best.rank)}
+          </div>
+          <div class="record-meet">${best.meet}</div>
+          ${otherHtml}
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  }
+
+  document.getElementById('main').innerHTML = html;
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function showCandidates(matched) {
+  let html = `<div class="cand-header">${matched.length}名が見つかりました</div><div class="cand-list">`;
+  matched.forEach(p => {
+    const avatarCls = p[3]==='女'?'female':'male';
+    const initials = p[1].replace(/　/g,'').slice(0,2);
+    html += `
+    <div class="cand-item" onclick="renderPlayer(${p[0]})">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <div class="avatar ${avatarCls}" style="width:36px;height:36px;font-size:12px;">${initials}</div>
+        <div>
+          <div class="cand-name">${p[1]}</div>
+          <div class="cand-meta">${p[2]}　${p[3]}　ゼッケン ${p[0]}</div>
+        </div>
+      </div>
+      <div class="cand-arrow">›</div>
+    </div>`;
+  });
+  html += '</div>';
+  document.getElementById('main').innerHTML = html;
+}
+
+function doSearch() {
+  const q = document.getElementById('query').value.trim();
+  if (!q) return;
+
+  const num = parseInt(q);
+  if (!isNaN(num) && pMap[num]) {
+    renderPlayer(num);
+    document.activeElement.blur();
+    return;
+  }
+
+  const norm = q.replace(/　/g,'').replace(/\s/g,'');
+  const matched = PLAYERS.filter(p =>
+    p[1].replace(/　/g,'').includes(norm)
+  );
+
+  if (matched.length === 0) {
+    document.getElementById('main').innerHTML =
+      `<div class="no-result">「${q}」に該当する選手が見つかりませんでした。<br>ゼッケン番号か、名前の一部で検索してください。</div>`;
+  } else if (matched.length === 1) {
+    renderPlayer(matched[0][0]);
+  } else {
+    showCandidates(matched);
+  }
+  document.activeElement.blur();
+}
+
+document.getElementById('query').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doSearch();
+});
+
+// Quick access buttons (show a few random players as examples)
+const quickSamples = [
+  [7707,"眞木健誠"],[7097,"榊原奏音"],[8808,"若杉舞華"],[7709,"橋本倖希美"],
+  [7085,"河邉篤志"],[8802,"松崎青嶺"],[7099,"牧野琢磨"],[8809,"鈴木水菜"]
+];
+const qbContainer = document.getElementById('quick-btns');
+if (qbContainer) {
+  quickSamples.forEach(([z, name]) => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-btn';
+    btn.textContent = name;
+    btn.onclick = () => {
+      document.getElementById('query').value = String(z);
+      renderPlayer(z);
+    };
+    qbContainer.appendChild(btn);
+  });
+}
+</script>
+</body>
+</html>
